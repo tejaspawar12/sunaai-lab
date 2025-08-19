@@ -1,0 +1,64 @@
+# Docker Compose configuration for production
+
+services:
+  gateway:
+    image: traefik:v3
+    ports:
+      - "8080:80"
+      - "8081:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./traefik/dynamic.yml:/etc/traefik/dynamic/dynamic.yml:ro
+    command:
+      - --providers.docker=true
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --entrypoints.web.address=:80
+      - --api.dashboard=true
+      - --log.level=INFO
+    networks:
+      - sunaai
+    restart: unless-stopped
+
+
+  web:
+    build:
+      context: ../apps/web
+      dockerfile: Dockerfile
+    environment:
+      - NODE_ENV=production
+      - NEXT_PUBLIC_API_BASE=/proj
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.web.rule=PathPrefix(`/`) && !PathPrefix(`/proj`)
+      - traefik.http.routers.web.entrypoints=web
+      - traefik.http.services.web.loadbalancer.server.port=3000
+    networks:
+      - sunaai
+    restart: unless-stopped
+
+
+
+
+  mmaze:
+    build:
+      context: ../services/m-maze-api
+      dockerfile: Dockerfile
+    environment:
+      - PORT=8000
+      - NODE_ENV=production
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.mmaze.rule=PathPrefix(`/proj/m-maze`)
+      - traefik.http.middlewares.mmaze-strip.stripprefix.prefixes=/proj/m-maze
+      - traefik.http.routers.mmaze.middlewares=mmaze-strip
+      - traefik.http.services.mmaze.loadbalancer.server.port=8000
+    networks:
+      - sunaai
+    restart: unless-stopped
+
+
+networks:
+  sunaai:
+    name: sunaai
+    driver: bridge

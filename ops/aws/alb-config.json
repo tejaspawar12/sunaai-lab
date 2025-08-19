@@ -1,0 +1,63 @@
+{
+  "LoadBalancerName": "sunaai-lab-alb",
+  "Scheme": "internet-facing",
+  "Type": "application",
+  "IpAddressType": "ipv4",
+  "SecurityGroups": ["sg-0dc51c6a169457e85"],
+  "Subnets": ["subnet-093f599e438d8b15e", "subnet-00f2d102c9321bbd1"],
+  "Tags": [
+    {
+      "Key": "Project",
+      "Value": "SuNaAI-Lab"
+    },
+    {
+      "Key": "Environment",
+      "Value": "Production"
+    }
+  ],
+  "Listeners": [
+    {
+      "Port": 80,
+      "Protocol": "HTTP",
+      "DefaultActions": [
+        {
+          "Type": "forward",
+          "TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:290516076537:targetgroup/sunaai-lab-tg/xxxxxxxxx"
+        }
+      ]
+    },
+    {
+      "Port": 443,
+      "Protocol": "HTTPS",
+      "DefaultActions": [
+        {
+          "Type": "forward",
+          "TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:290516076537:targetgroup/sunaai-lab-tg/xxxxxxxxx"
+        }
+      ],
+      "Certificates": [
+        {
+          "CertificateArn": "arn:aws:acm:us-east-1:290516076537:certificate/xxxxxxxxx"
+        }
+      ]
+    }
+  ],
+  "TargetGroups": [
+    {
+      "TargetGroupName": "sunaai-lab-tg",
+      "Protocol": "HTTP",
+      "Port": 3000,
+      "VpcId": "vpc-08ba2539f068d5450",
+      "TargetType": "ip",
+      "HealthCheckProtocol": "HTTP",
+      "HealthCheckPath": "/api/healthz",
+      "HealthCheckIntervalSeconds": 30,
+      "HealthCheckTimeoutSeconds": 5,
+      "HealthyThresholdCount": 2,
+      "UnhealthyThresholdCount": 2,
+      "Matcher": {
+        "HttpCode": "200"
+      }
+    }
+  ]
+}

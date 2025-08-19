@@ -1,0 +1,41 @@
+{
+  "cluster": "sunaai-lab-cluster",
+  "serviceName": "sunaai-lab-service",
+  "taskDefinition": "sunaai-lab",
+  "desiredCount": 2,
+  "launchType": "FARGATE",
+  "platformVersion": "LATEST",
+  "networkConfiguration": {
+    "awsvpcConfiguration": {
+      "subnets": ["subnet-093f599e438d8b15e", "subnet-00f2d102c9321bbd1"],
+      "securityGroups": ["sg-0dc51c6a169457e85"],
+      "assignPublicIp": "ENABLED"
+    }
+  },
+  "loadBalancers": [
+    {
+      "targetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:290516076537:targetgroup/sunaai-lab-tg/xxxxxxxxx",
+      "containerName": "web",
+      "containerPort": 3000
+    }
+  ],
+  "deploymentConfiguration": {
+    "maximumPercent": 200,
+    "minimumHealthyPercent": 100
+  },
+  "deploymentController": {
+    "type": "ECS"
+  },
+  "enableECSManagedTags": true,
+  "propagateTags": "SERVICE",
+  "tags": [
+    {
+      "key": "Project",
+      "value": "SuNaAI-Lab"
+    },
+    {
+      "key": "Environment",
+      "value": "Production"
+    }
+  ]
+}

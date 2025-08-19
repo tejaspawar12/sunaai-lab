@@ -1,0 +1,14 @@
+http:
+  middlewares:
+    gzip:
+      compress: {}
+    sec-headers:
+      headers:
+        frameDeny: true
+        sslRedirect: false
+        browserXssFilter: true
+        contentTypeNosniff: true
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsPreload: true
+        stsSeconds: 31536000

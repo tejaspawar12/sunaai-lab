@@ -1,0 +1,5 @@
+<svg width="80" height="80" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+  <rect width="80" height="80" rx="40" fill="#00539C"/>
+  <text x="40" y="50" font-family="Arial, sans-serif" font-size="32" font-weight="bold" text-anchor="middle" fill="white">UD</text>
+  <circle cx="40" cy="20" r="8" fill="#FFD700"/>
+</svg>
